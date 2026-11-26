@@ -11,7 +11,7 @@ void OLED_I2C_Init(void) {
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   GPIO_InitStruct.Alternate = GPIO_AF4_I2C1; // Verifique o AF correto no datasheet do seu STM32 (ex: AF4 para F4)
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  HAL_GPIO_Init(OLED_GPIO, &GPIO_InitStruct);
 
   hi2c1.Instance = OLED_I2C_PORT; // Configuração da comunicação i2c
   hi2c1.Init.ClockSpeed = OLED_I2C_SPEED;

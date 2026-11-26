@@ -3,7 +3,8 @@
 
 #include "stm32f4xx_hal.h"
 
-#define PHOTORESISTOR_PIN   GPIO_PIN_15
+#define PHOTORESISTOR_PIN   GPIO_PIN_4
+#define PHOTORESISTOR_GPO   GPIOA
 #define LIMIAR_BAIXA_LUZ  400
 
 extern TIM_HandleTypeDef htim3; // Handle do timer 3

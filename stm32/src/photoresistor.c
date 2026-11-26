@@ -1,5 +1,6 @@
 #include "photoresistor.h"
 #include "motion.h"
+#include "display.h"
 
 ADC_HandleTypeDef hadc1;
 TIM_HandleTypeDef htim3;
@@ -20,14 +21,12 @@ void photoresistorInit(void){
     hadc1.Init.NbrOfConversion = 1;
     hadc1.Init.DMAContinuousRequests = DISABLE;
     hadc1.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
-    
     HAL_ADC_Init(&hadc1);
 
     sConfig.Channel = ADC_CHANNEL_0;
     sConfig.Rank = 1;
     sConfig.SamplingTime = ADC_SAMPLETIME_3CYCLES;
     sConfig.Offset = 0;
-    
     HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 }
 
@@ -36,7 +35,10 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         HAL_ADC_Start(&hadc1);
         if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK){
             uint32_t valor_luz = HAL_ADC_GetValue(&hadc1);
-            if (valor_luz < LIMIAR_BAIXA_LUZ) motion_stop();
+            if (valor_luz < LIMIAR_BAIXA_LUZ){
+                OLED_WriteString(3, 10, "PARADA FOTOR");
+                motion_stop();
+            }
         }
         HAL_ADC_Stop(&hadc1);
     }

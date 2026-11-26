@@ -7,7 +7,7 @@
 #include "esp_event.h"
 #include "nvs_flash.h"
 
-static const char *html_page = // HTML da página no root
+static const char *html_page = "\n" // HTML da página no root
 "<!DOCTYPE html>\n"
 "<html>\n"
 "<head>\n"
@@ -89,24 +89,16 @@ static const char *html_page = // HTML da página no root
 "<body>\n"
 "    <header>\n"
 "        <div class=\"header-section\" id=\"clock-box\">Carregando relógio...</div>\n" // Cabeçalho da página com relógio
-"        <div class=\"header-center\">DDCP 2026</div>\n"
+"        <div class=\"header-center\">DCPP 2026</div>\n"
 "    </header>\n"
 "\n"
 "    <div class=\"container\">\n" // Representação de comando joystick
-"        <h3>Controle Manual (Joystick)</h3>\n"
 "        <div class=\"joystick-container\" id=\"joystick\">\n"
 "            <div class=\"joystick-knob\" id=\"knob\"></div>\n"
 "        </div>\n"
-"    </div>\n"
-"\n"
-"    <div class=\"container\">\n" // Botão de parada de emergência
-"        <button class=\"danger\" style=\"font-size: 18px; width: 80%; padding: 15px;\" onclick=\"sendCmd('CMD:EMERGENCY')\">PARADA DE EMERGÊNCIA</button>\n"
-"    </div>\n"
-"\n"
-"    <div class=\"container\">\n" // Campo para escrita no display
-"        <h3>Display</h3>\n"
-"        <input type=\"text\" id=\"display-text\" maxlength=\"20\" placeholder=\"Digite aqui\">\n"
-"        <button onclick=\"sendDisplay()\">Enviar Display</button>\n"
+"        <button class=\"danger\" style=\"font-size: 18px; width: 80%; padding: 15px;\" onclick=\"sendCmd('M 0 0')\">PARADA DE EMERGÊNCIA</button>\n"
+"        <input type=\"text\" id=\"display-text\" maxlength=\"15\" placeholder=\"Digite aqui\">\n"
+"        <button onclick=\"sendDisplay()\">Enviar</button>\n"
 "    </div>\n"
 "\n"
 "    <script>\n"
@@ -136,7 +128,7 @@ static const char *html_page = // HTML da página no root
 "            let dy = clientY - centerY;\n" // Calcula diferença no eixo Y
 "            if(dx <= maxD && dx >= -maxD && dy <= maxD && dy >= -maxD){\n"
 "               knob.style.transform = `translate(${dx}px, ${dy}px)`;\n"
-"               sendCmd('M ' + (dx/maxD).toFixed(3) + ' ' + (dy/maxD).toFixed(3));\n" // Define comunicação sobre motores a ser enviada
+"               sendCmd('M ' + (dx/maxD).toFixed(3) + ' ' + (-dy/maxD).toFixed(3));\n" // Define comunicação sobre motores a ser enviada
 "            }\n"
 "        }\n"
 "\n"
@@ -156,13 +148,13 @@ static const char *html_page = // HTML da página no root
 "            if (dragging) {\n"
 "                dragging = false;\n"
 "                knob.style.transform = 'translate(0px, 0px)';\n"
-"                sendCmd('M 0 0 0');\n"
+"                sendCmd('M 0 0');\n"
 "            }\n"
 "        });\n"
 "\n"
 "        function sendDisplay() {\n" // Envia comunicações sobre o texto do display
 "            const text = document.getElementById('display-text').value;\n"
-"            sendCmd('D ' + text);\n"
+"            sendCmd('D ' + text.toUpperCase());\n"
 "        }\n"
 "    </script>\n"
 "</body>\n"

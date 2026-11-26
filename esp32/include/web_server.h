@@ -8,6 +8,6 @@
 #define MAX_STA_CONN    4
 
 void start_webserver(void); // Função para inicializar recurso
-void wifi_init_softap(void) // Função para configurar ponto de acesso WIFI
+void wifi_init_softap(void); // Função para configurar ponto de acesso WIFI
 
 #endif

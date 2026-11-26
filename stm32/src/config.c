@@ -1,12 +1,13 @@
 #include "config.h"
 #include "motion.h"
 #include "button.h"
+#include "display.h"
 
 UART_HandleTypeDef huart2; // Seção de comunicação UART
-char cmdReceived[50];
-uint8_t cmdByteReceived = 0;
-int cmdReceivedIndex = 0;
-int newCommandSaved = 0;
+volatile char cmdReceived[50];
+volatile uint8_t cmdByteReceived = 0;
+volatile int cmdReceivedIndex = 0;
+volatile int newCommandSaved = 0;
 void UART2_Init(void){
   __HAL_RCC_USART2_CLK_ENABLE(); // Habilita clock UART
 
@@ -14,13 +15,15 @@ void UART2_Init(void){
 
   GPIO_InitStruct.Pin = UART_TX; // Configuração do pino TX
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(UART_GPIO, &GPIO_InitStruct);
 
   GPIO_InitStruct.Pin = UART_RX; // Configuração do pino RX
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(UART_GPIO, &GPIO_InitStruct);
 
   huart2.Instance = UART_TYPE; // Configuração da comunicação UART
   huart2.Init.BaudRate = UART_BAUD;
@@ -30,7 +33,6 @@ void UART2_Init(void){
   huart2.Init.Mode = UART_MODE_TX_RX;
   huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
-
   HAL_UART_Init(&huart2);
 
   HAL_NVIC_SetPriority(USART2_IRQn, 0, 0); // Configuração da interrupção externa
@@ -44,7 +46,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
       newCommandSaved = 1; // Avisa sobre a conclusão
       cmdReceivedIndex = 0; // Zera o índice para a próxima comunicação
     }
-    else if (cmdByteReceived != '/r'){ // Caso não seja um caractere vazio, comum perto da finalização
+    else if (cmdByteReceived != '\r'){ // Caso não seja um caractere vazio, comum perto da finalização
       cmdReceived[cmdReceivedIndex] = (char) cmdByteReceived;
       cmdReceivedIndex++;
     }
@@ -102,5 +104,8 @@ void MX_GPIO_Init(void) {
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
-    if (GPIO_Pin == BUTTON_PIN) motion_stop();
+    if (GPIO_Pin == BUTTON_PIN){
+      OLED_WriteString(3, 10, "PARADA EXTI");
+      motion_stop();
+    }
 }

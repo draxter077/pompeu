@@ -6,8 +6,9 @@
 #define UART_TYPE             USART2 // Definições das variáveis UART
 #define UART_BAUD             115200
 #define UART_BUFFER_SIZE      1024
-#define UART_TX               GPIO_PIN_4
-#define UART_RX               GPIO_PIN_5
+#define UART_TX               GPIO_PIN_2
+#define UART_RX               GPIO_PIN_3
+#define UART_GPIO             GPIOA
 
 #define OLED_SCK              GPIO_PIN_6 // Definições do OLED
 #define OLED_SDA              GPIO_PIN_7
@@ -15,12 +16,13 @@
 #define OLED_I2C_SPEED        40000
 #define DISPLAY_MAX_LEN       20
 #define OLED_I2C_ADDR         (0x3C << 1)
+#define OLED_GPIO             GPIOB
 
 extern UART_HandleTypeDef huart2; // Handle do UART2
-extern int newCommandSaved; // Variável para dizer se uma nova comunicação foi recebida
-extern char cmdReceived[50]; // Conteúdo da comunicação recebida
-extern uint8_t cmdByteReceived; // Byte recebido
-extern int cmdReceivedIndex; // Posição na string de comando recebido
+extern volatile int newCommandSaved; // Variável para dizer se uma nova comunicação foi recebida
+extern volatile char cmdReceived[50]; // Conteúdo da comunicação recebida
+extern volatile uint8_t cmdByteReceived; // Byte recebido
+extern volatile int cmdReceivedIndex; // Posição na string de comando recebido
 void UART2_Init(void); // Inicializa e configura a comunicação UART
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart); // Callback de recebimento de comunicação UART
 void USART2_IRQHandler(void); // Tratamento da interrupção pelo UART

@@ -2,7 +2,6 @@
 #include <string.h>
 #include <stdio.h>
 #include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "driver/uart.h"
 
 void uart_bridge_init(void){ // Função para inicialização do recurso
@@ -20,7 +19,23 @@ void uart_bridge_init(void){ // Função para inicialização do recurso
     uart_driver_install(UART_NUM_STM, UART_BUF_SIZE * 2, 0, 0, NULL, 0); // Alocação final de recursos
 }
 
-void uart_send_command(const char *cmd_str){ // Função para enviar comunicação
-    uart_write_bytes(UART_NUM_STM, cmd_str, strlen(cmd_str)); // Envia os bytes da comunicação
+void uart_send_command(const char *cmd_str) { // Função para enviar comunicação
+    if (cmd_str == NULL) return;
+
+    char clean_cmd[128];
+    size_t i = 0;
+    size_t j = 0;
+
+    while (cmd_str[i] != '\0' && j + 1 < sizeof(clean_cmd)) {
+        if (cmd_str[i] == '%' && cmd_str[i + 1] == '2' && cmd_str[i + 2] == '0') {
+            clean_cmd[j++] = ' ';
+            i += 3;
+        } else {
+            clean_cmd[j++] = cmd_str[i++];
+        }
+    }
+    clean_cmd[j] = '\0';
+
+    uart_write_bytes(UART_NUM_STM, clean_cmd, strlen(clean_cmd)); // Envia os bytes tratados
     uart_write_bytes(UART_NUM_STM, "\n", 1); // Envia byte de finalização
 }
