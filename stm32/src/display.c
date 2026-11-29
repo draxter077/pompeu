@@ -161,9 +161,7 @@ void OLED_WriteString(uint8_t page, uint8_t col, const char* str){
     while(*str){ // Envia a string
         char c = *str++;
         uint8_t index = 0;
-
         if (c >= 32 && c <= 90) index = c - 32; // Confirma ser caractere válido para mapeamento na lista
-
         uint8_t char_data[5];
         for (int i = 0; i < 5; i++) char_data[i] = Font5x7[index][i]; // Salva os 5 bytes do caractere
         OLED_WriteData(char_data, 5); // Envia o caractere

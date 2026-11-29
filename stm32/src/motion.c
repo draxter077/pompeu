@@ -76,7 +76,7 @@ void motion_process_command(float x, float y){
         else if (x < -0.1f) motion_set_speeds(0.5*MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 0, 0); // Vira para a esquerda
         else motion_set_speeds(MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 0, 0); // Linha reta
     }
-    else if (x > 0.5f) motion_set_speeds(0, MOTOR_MAX_POTENCY, 1, 1); // Gira no eixo para a direita
-    else if (x < -0.5f) motion_set_speeds(MOTOR_MAX_POTENCY, 0, 1, 1); // Gira no eixo para a esquerda
+    else if (x > 0.1f) motion_set_speeds(0, MOTOR_MAX_POTENCY, 1, 1); // Gira no eixo para a direita
+    else if (x < -0.1f) motion_set_speeds(MOTOR_MAX_POTENCY, 0, 1, 1); // Gira no eixo para a esquerda
     else motion_stop(); // Caso não tenha valor relevante, zera os motores
 }

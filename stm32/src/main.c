@@ -4,7 +4,6 @@
 #include "motion.h"
 #include "display.h"
 #include "button.h"
-#include "photoresistor.h"
 
 int main(void){
   HAL_Init(); // Inicializações do hardware
@@ -29,13 +28,12 @@ int main(void){
         char type;
         float x, y;
         sscanf(cmdReceived, "%c %f %f", &type, &x, &y);
-        OLED_WriteString(3, 10, cmdReceived);
         motion_process_command(x, y);
       }
       else if(cmdReceived[0] == 'D'){ // Comandos de texto para display
         char type;
         char txt[15];
-        sscanf(cmdReceived, "%c %14[^\n]", &type, txt);
+        sscanf(cmdReceived, "%c %15[^\n]", &type, txt);
         OLED_WriteString(3, 10, txt);
       }
 
