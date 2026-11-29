@@ -1,7 +1,6 @@
 #include "config.h"
 #include "motion.h"
 #include "button.h"
-#include "display.h"
 
 UART_HandleTypeDef huart2; // Seção de comunicação UART
 volatile char cmdReceived[50];
@@ -104,8 +103,5 @@ void MX_GPIO_Init(void) {
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
-    if (GPIO_Pin == BUTTON_PIN){
-      OLED_WriteString(3, 10, "PARADA EXTI");
-      motion_stop();
-    }
+    if (GPIO_Pin == BUTTON_PIN) motion_stop();
 }
