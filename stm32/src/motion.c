@@ -23,7 +23,7 @@ void motion_init(void){
     htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
     HAL_TIM_Base_Init(&htim2);
 
-    TIM_OC_InitTypeDef sConfigOC = {0}; // Configuração do canal
+    TIM_OC_InitTypeDef sConfigOC = {0}; // Configuração do canal PWM
     sConfigOC.OCMode = TIM_OCMODE_PWM1;
     sConfigOC.Pulse = 0;
     sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
@@ -63,13 +63,13 @@ static void motion_set_speeds(float left_power, float right_power, int left_dir,
 
 void motion_process_command(float x, float y){
     if (y > 0.25f){ // Movimento para frente
-        if (x > 0.25f) motion_set_speeds(1.0, 0.5, 1, 1); // Vira a direita
-        else if (x < -0.25f) motion_set_speeds(0.5, 1.0, 1, 1); // Vira a esquerda
+        if (x > 0.25f) motion_set_speeds(1.0, 0.75, 1, 1); // Vira a direita
+        else if (x < -0.25f) motion_set_speeds(0.75, 1.0, 1, 1); // Vira a esquerda
         else motion_set_speeds(1.0, 1.0, 1, 1); // Linha reta
     }
     else if (y < -0.25f){ // Movimento para trás
-        if (x > 0.25f) motion_set_speeds(1.0, 0.5, 0, 0); // Vira para a direita
-        else if (x < -0.25f) motion_set_speeds(0.5, 1.0, 0, 0); // Vira para a esquerda
+        if (x > 0.25f) motion_set_speeds(1.0, 0.75, 0, 0); // Vira para a direita
+        else if (x < -0.25f) motion_set_speeds(0.75, 1.0, 0, 0); // Vira para a esquerda
         else motion_set_speeds(1.0, 1.0, 0, 0); // Linha reta
     }
     else if (x > 0.25f) motion_set_speeds(1.0, 1.0, 1, 0); // Gira no eixo para a direita
