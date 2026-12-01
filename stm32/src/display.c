@@ -2,7 +2,7 @@
 #include "display.h"
 
 I2C_HandleTypeDef hi2c1;
-void OLED_I2C_Init(void) {
+void OLED_I2C_Init(void){
   __HAL_RCC_I2C1_CLK_ENABLE(); // Habilita clock do i2c
 
   GPIO_InitTypeDef GPIO_InitStruct = {0}; // Configuração dos pinos
@@ -35,13 +35,11 @@ static void OLED_WriteCommand(uint8_t cmd){ // Envia comunicações do tipo conf
 static void OLED_WriteData(uint8_t* data, uint16_t size){ // Envia comunicações do tipo dados de imagem/pixel
     uint8_t buffer[129];
     buffer[0] = 0x40; // Co-byte
-    for (uint16_t i = 0; i < size; i++) {
-        buffer[i + 1] = data[i];
-    }
+    for (uint16_t i = 0; i < size; i++) buffer[i + 1] = data[i];
     HAL_I2C_Master_Transmit(&hi2c1, OLED_I2C_ADDR, buffer, size + 1, HAL_MAX_DELAY); // Usando o i2c, envia a comunicação
 }
 
-void OLED_Init(void) { // Inicialização do OLED
+void OLED_Init(void){ // Inicialização do OLED
     HAL_Delay(100); // Estabilização do OLED
     
     OLED_WriteCommand(0xAE); // Desliga o display

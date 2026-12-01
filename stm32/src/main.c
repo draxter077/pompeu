@@ -17,7 +17,6 @@ int main(void){
   OLED_I2C_Init();
   OLED_Init();
   buttonInit();
-  photoresistorInit();
 
   OLED_WriteString(3, 10, "DCPP 192.168.4.1");
   while(1){

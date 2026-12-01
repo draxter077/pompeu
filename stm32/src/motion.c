@@ -49,34 +49,30 @@ void motion_stop(void){
     HAL_GPIO_WritePin(MOTOR_LEFT_DIR_PORT, MOTOR_LEFT_DIR_EN1, GPIO_PIN_RESET); // Zera o envio de sinais de direção
     HAL_GPIO_WritePin(MOTOR_LEFT_DIR_PORT, MOTOR_LEFT_DIR_EN2, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(MOTOR_RIGHT_DIR_PORT, MOTOR_RIGHT_DIR_EN1, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(MOTOR_LEFT_DIR_PORT, MOTOR_RIGHT_DIR_EN2, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(MOTOR_RIGHT_DIR_PORT, MOTOR_RIGHT_DIR_EN2, GPIO_PIN_RESET);
 }
 
 static void motion_set_speeds(float left_power, float right_power, int left_dir, int right_dir){ // Define potência e sentido dos motores
-    uint32_t left_pwm = (uint32_t) (left_power*(float)MAX_PWM_VALUE); // Potência a ser enviada para cada lado
-    uint32_t right_pwm = (uint32_t) (right_power*(float)MAX_PWM_VALUE);
-
     HAL_GPIO_WritePin(MOTOR_LEFT_DIR_PORT, MOTOR_LEFT_DIR_EN1, left_dir ? GPIO_PIN_SET : GPIO_PIN_RESET); // Envio do sentido desejado
     HAL_GPIO_WritePin(MOTOR_LEFT_DIR_PORT, MOTOR_LEFT_DIR_EN2, left_dir ? GPIO_PIN_RESET : GPIO_PIN_SET);
     HAL_GPIO_WritePin(MOTOR_RIGHT_DIR_PORT, MOTOR_RIGHT_DIR_EN1, right_dir ? GPIO_PIN_SET : GPIO_PIN_RESET);
     HAL_GPIO_WritePin(MOTOR_RIGHT_DIR_PORT, MOTOR_RIGHT_DIR_EN2, right_dir ? GPIO_PIN_RESET : GPIO_PIN_SET);
-
-    __HAL_TIM_SET_COMPARE(&htim2, MOTOR_LEFT_PWM_CHANNEL, left_pwm); // Envia a potência de cada lado
-    __HAL_TIM_SET_COMPARE(&htim2, MOTOR_RIGHT_PWM_CHANNEL, right_pwm);
+    __HAL_TIM_SET_COMPARE(&htim2, MOTOR_LEFT_PWM_CHANNEL, left_power*MOTOR_MAX_POTENCY*MAX_PWM_VALUE); // Envia a potência de cada lado
+    __HAL_TIM_SET_COMPARE(&htim2, MOTOR_RIGHT_PWM_CHANNEL, right_power*MOTOR_MAX_POTENCY*MAX_PWM_VALUE);
 }
 
 void motion_process_command(float x, float y){
-    if (y > 0.1f){ // Movimento para frente
-        if (x > 0.1f) motion_set_speeds(0.5*MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 1, 1); // Vira a direita
-        else if (x < -0.1f) motion_set_speeds(MOTOR_MAX_POTENCY, 0.5*MOTOR_MAX_POTENCY, 1, 1); // Vira a esquerda
-        else motion_set_speeds(MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 1, 1); // Linha reta
+    if (y > 0.25f){ // Movimento para frente
+        if (x > 0.25f) motion_set_speeds(1.0, 0.5, 1, 1); // Vira a direita
+        else if (x < -0.25f) motion_set_speeds(0.5, 1.0, 1, 1); // Vira a esquerda
+        else motion_set_speeds(1.0, 1.0, 1, 1); // Linha reta
     }
-    else if (y < -0.1f){ // Movimento para trás
-        if (x > 0.1f) motion_set_speeds(MOTOR_MAX_POTENCY, 0.5*MOTOR_MAX_POTENCY, 0, 0); // Vira para a direita
-        else if (x < -0.1f) motion_set_speeds(0.5*MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 0, 0); // Vira para a esquerda
-        else motion_set_speeds(MOTOR_MAX_POTENCY, MOTOR_MAX_POTENCY, 0, 0); // Linha reta
+    else if (y < -0.25f){ // Movimento para trás
+        if (x > 0.25f) motion_set_speeds(1.0, 0.5, 0, 0); // Vira para a direita
+        else if (x < -0.25f) motion_set_speeds(0.5, 1.0, 0, 0); // Vira para a esquerda
+        else motion_set_speeds(1.0, 1.0, 0, 0); // Linha reta
     }
-    else if (x > 0.1f) motion_set_speeds(0, MOTOR_MAX_POTENCY, 1, 1); // Gira no eixo para a direita
-    else if (x < -0.1f) motion_set_speeds(MOTOR_MAX_POTENCY, 0, 1, 1); // Gira no eixo para a esquerda
+    else if (x > 0.25f) motion_set_speeds(1.0, 1.0, 1, 0); // Gira no eixo para a direita
+    else if (x < -0.25f) motion_set_speeds(1.0, 1.0, 0, 1); // Gira no eixo para a esquerda
     else motion_stop(); // Caso não tenha valor relevante, zera os motores
 }
